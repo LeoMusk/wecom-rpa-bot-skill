@@ -1,0 +1,18 @@
+# Binaries (distributed via GitHub Releases, never committed to git)
+*.exe
+*.msi
+*.zip
+
+# Environments & Python
+.env
+.env.local
+.venv/
+__pycache__/
+*.py[cod]
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
