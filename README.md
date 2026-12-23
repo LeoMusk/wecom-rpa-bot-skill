@@ -13,6 +13,29 @@
 
 ---
 
+## 🖼️ 实机运行效果预览
+
+### 1. 企微桌面端 + 企微AI销冠实时协同自动回复（支持文本与文档发送）
+
+<img src="images/auto-reply-demo.png" alt="企微AI销冠与企业微信桌面端实机协同自动回复效果" width="100%" />
+
+### 2. 桌面控制面板（会话 / 通讯录 / 挂起）与 YoBot 智能体设置
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="images/dashboard.png" alt="企微AI销冠主界面：实时监听会话列表与YoBot连接状态" width="320" /><br />
+      <sub>实时监听面板：自动区分群聊、企微好友与外部 <code>@微信</code> 好友</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="images/settings.png" alt="企微AI销冠设置弹窗：绑定YoBot客服智能体与转人工话术" width="320" /><br />
+      <sub>设置面板：一键绑定 YoBot 智能体、配置转人工话术及复制本地 MCP 配置</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
 ## 🛡️ 安全与隐私声明 (Security & Privacy Declaration)
 
 - **🔒 纯本地执行与回环隔离**：企微界面识别、键鼠模拟、通讯录与本地记录均在你的 Windows 电脑本地完成；MCP 服务仅绑定 `127.0.0.1:9933`，强制校验 `Host`/`Origin` 与本地随机 Bearer 令牌（不暴露 YoBot 凭据或激活码）。接入外部 Agent 或 YoBot 智能体后，相应消息上下文与附件才会发往你配置的服务。
