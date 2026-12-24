@@ -15,6 +15,8 @@
 
 | 文档版本 | 日期 | 对应客户端版本 | 更新内容 |
 |---|---|---|---|
+| 1.2 | 2026-12-24 | `YokoWeCom 0.2.0-beta.10` | 优化群聊被 `@` 回复（兼容中文 OCR 无空格 `@` 匹配、选中群 `[有人@我]` 透传、企微原生 `@我` 高亮胶囊识别、群成员发言归属与 `@己方` 剥离）、启动全列表基线与跨天历史消息防补回；全面升级极简无边框扁平界面与防误触退出二次确认弹窗 |
+| 1.1 | 2026-12-24 | `YokoWeCom 0.2.0-beta.8` | 新增群聊被 `@` 才回复配置（`group_reply_mode`，默认 `mention_only` 且自动忽略 `@所有人`）、跨企业自适应用户名识别（`self_names`）与实时会话 `mentioned_me` 标记 |
 | 1.0 | 2026-12-23 | `YokoWeCom 0.2.0-beta.7` | 首发完整 20 个企微 MCP 工具：含自动回复启停、YoBot 智能体配置、人工挂起/恢复、实时会话扫描、聊天读/发、本地通讯录 CRM 与本地聊天记录复盘 |
 
 ---
@@ -45,7 +47,7 @@
 | 1 | 诊断配置 | `wecom_get_status` | 仅截屏探测 | 查全局状态（YoBot/授权/自动回复/窗口/挂起数） |
 | 2 | 诊断配置 | `wecom_refresh_connection` | 只读刷新 | 立即刷新 YoBot 连接、智能体列表与企微授权 |
 | 3 | 诊断配置 | `wecom_list_agent_profiles` | 只读 | 查询 YoBot 可绑定的客服 AI 智能体列表 |
-| 4 | 诊断配置 | `wecom_update_settings` | 写配置 | 修改绑定智能体、转人工话术、V2 视觉每小时配额 |
+| 4 | 诊断配置 | `wecom_update_settings` | 写配置 | 修改绑定智能体、群聊 `@` 策略、转人工话术、V2 视觉每小时配额 |
 | 5 | 自动回复 | `wecom_start_auto_reply` | 启停控制 | 开启 7×24 自动回复（可选一步指定 `profile_id`） |
 | 6 | 自动回复 | `wecom_stop_auto_reply` | 启停控制 | 安全暂停/关闭自动回复 |
 | 7 | 自动回复 | `wecom_list_suspended_sessions` | 只读 | 查看转人工挂起列表与发送待核对列表 |
@@ -77,6 +79,8 @@
   - `auto_reply_active` / `auto_reply_requested` / `worker_state`：自动回复当前运行态
   - `confirmed_replies`：本次运行累计确认回复数
   - `current_profile_id` / `available_profiles_count`：当前绑定的 YoBot 客服智能体
+  - `group_reply_mode`：群聊自动回复策略（`"mention_only"` 默认仅被 `@` 回复且忽略 `@所有人` | `"all"` | `"off"`）
+  - `self_names`：按需自动识别的当前登录企微用户名/群别名列表（切换企业自动刷新）
   - `transfer_phrases`：当前转人工触发话术列表
   - `vision_assist`：V2 视觉辅助限流配置
   - `visible_sessions_count` / `suspended_count`：可见会话数与人工挂起数
@@ -96,6 +100,7 @@
 更新企微自动回复配置。修改时默认会先安全等待当前桌面事务结束并暂停监听。
 - **参数**：
   - `profile_id` *(string, 可选)*：要绑定的 YoBot 智能体 ID
+  - `group_reply_mode` *(enum: `"mention_only"` | `"all"` | `"off"`, 可选)*：群聊自动回复策略（默认 `"mention_only"` 仅被 `@` 时回复且忽略 `@所有人`）
   - `transfer_phrases` *(string[], 可选)*：转人工触发话术，最多 3 条，单条 ≤ 200 字，传 `[]` 关闭
   - `vision_max_requests_per_hour` *(integer, 可选, 0..1000)*：V2 视觉辅助每小时上限，`0` 为关闭视觉辅助仅跑本地快路径
   - `restart_auto_reply` *(boolean, 可选, 默认 `false`)*：保存成功后是否自动重新启动自动回复监听
@@ -103,6 +108,7 @@
   ```json
   {
     "profile_id": "sales",
+    "group_reply_mode": "mention_only",
     "transfer_phrases": ["为您转人工处理", "稍后由专人联系您"],
     "vision_max_requests_per_hour": 100,
     "restart_auto_reply": true
@@ -165,6 +171,7 @@
         "kind": "direct",
         "friend_source": "wechat",
         "unread": true,
+        "mentioned_me": false,
         "selected": true,
         "summary": "在吗？报价多少",
         "time": "10:30",

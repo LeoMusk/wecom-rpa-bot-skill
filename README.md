@@ -1,7 +1,7 @@
 # YoBot 企微AI销冠 MCP Skill（`wecom-rpa-bot-skill`）
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-v0.2.0--beta.7-blue)](https://github.com/LeoMusk/wecom-rpa-bot-skill/releases/latest)
+[![Version](https://img.shields.io/badge/version-v0.2.0--beta.10-blue)](https://github.com/LeoMusk/wecom-rpa-bot-skill/releases/latest)
 [![Protocol](https://img.shields.io/badge/MCP-Streamable%20HTTP-green)](https://modelcontextprotocol.io)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-lightgrey)](#安装前提)
 
@@ -15,21 +15,21 @@
 
 ## 🖼️ 实机运行效果预览
 
-### 1. 企微桌面端 + 企微AI销冠实时协同自动回复（支持文本与文档发送）
+### 1. 企微桌面端 + 企微AI销冠实时协同自动回复（支持群聊被 `@` 精准回复与外部 `@微信` 客户）
 
 <img src="images/auto-reply-demo.png" alt="企微AI销冠与企业微信桌面端实机协同自动回复效果" width="100%" />
 
-### 2. 桌面控制面板（会话 / 通讯录 / 挂起）与 YoBot 智能体设置
+### 2. 极简无边框桌面面板与偏好设置（YoBot 智能体 · 群聊 `@` 策略 · 本地 MCP）
 
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="images/dashboard.png" alt="企微AI销冠主界面：实时监听会话列表与YoBot连接状态" width="320" /><br />
-      <sub>实时监听面板：自动区分群聊、企微好友与外部 <code>@微信</code> 好友</sub>
+      <img src="images/dashboard.png" alt="企微AI销冠极简无边框主界面：实时监听会话列表、群@策略与YoBot连接状态" width="320" /><br />
+      <sub>无边框扁平监听面板：实时区分群聊、企微好友与外部 <code>@微信</code> 好友，支持一键启停与防误触退出确认</sub>
     </td>
     <td align="center" width="50%">
-      <img src="images/settings.png" alt="企微AI销冠设置弹窗：绑定YoBot客服智能体与转人工话术" width="320" /><br />
-      <sub>设置面板：一键绑定 YoBot 智能体、配置转人工话术及复制本地 MCP 配置</sub>
+      <img src="images/settings.png" alt="企微AI销冠偏好设置弹窗：绑定YoBot智能体、群聊被@回复策略、转人工话术与本地MCP接入" width="320" /><br />
+      <sub>偏好设置：一键绑定 YoBot 智能体、配置群聊被 <code>@</code> 回复策略（默认忽略 <code>@所有人</code>）、转人工话术及复制本地 MCP 配置</sub>
     </td>
   </tr>
 </table>
@@ -60,7 +60,7 @@
 
 | 能力域 | 工具数 | 包含工具与核心作用 |
 |---|---:|---|
-| **1. 状态诊断与 YoBot 配置** | 4 | `wecom_get_status`、`wecom_refresh_connection`、`wecom_list_agent_profiles`、`wecom_update_settings` — 查 YoBot/授权/企微窗口状态、刷新授权、切换客服智能体/转人工话术/V2 视觉上限 |
+| **1. 状态诊断与 YoBot 配置** | 4 | `wecom_get_status`、`wecom_refresh_connection`、`wecom_list_agent_profiles`、`wecom_update_settings` — 查 YoBot/授权/企微窗口状态、刷新授权、切换客服智能体/群聊 `@` 回复策略/转人工话术/V2 视觉上限 |
 | **2. 自动回复总控与挂起管理** | 5 | `wecom_start_auto_reply`、`wecom_stop_auto_reply`、`wecom_list_suspended_sessions`、`wecom_suspend_session`、`wecom_resume_session` — **一键开关 7×24 自动回复**、查看挂起与待核对会话、手动转人工与恢复接待 |
 | **3. 实时扫描、读消息与主动发送** | 4 | `wecom_list_live_sessions`、`wecom_read_chat_messages`、`wecom_send_message`、`wecom_send_file` — 零点击扫未读会话、读取聊天内容与指纹、带强护栏主动发文字/图片/视频/文档 |
 | **4. 客户与群聊通讯录 CRM** | 5 | `wecom_list_contacts`、`wecom_list_contact_tags`、`wecom_get_contact_detail`、`wecom_update_contact`、`wecom_refresh_contact_profile` — 纯本地 SQLite 检索客户、打自定义标签备注、**单会话永久静音**、标记刷新资料卡 |
@@ -136,8 +136,9 @@ Agent 会严格按照 [`SKILL.md`](SKILL.md) 一步步带你完成：检测本�
 
 ## 🚀 高频使用场景与自然语言示例
 
-- **一键控制 7×24 自动回复**
+- **一键控制 7×24 自动回复与群聊 `@` 策略**
   - *「检查企微和 YoBot 状态，绑定我的金牌销冠智能体并开启自动回复」*
+  - *「把群聊策略设为仅被 @ 时回复（默认忽略 @所有人），或者暂时关闭群聊自动回复只接待单聊客户」*
   - *「把转人工触发话术改成『稍后安排专属顾问联系您』，保存后自动恢复监听」*
   - *「下班前先暂停企微自动回复」*
 - **人机协同接管与免打扰**

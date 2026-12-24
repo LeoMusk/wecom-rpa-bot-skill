@@ -18,13 +18,13 @@ Turns any MCP-capable host (Codex / Claude Code / WorkBuddy / OpenClaw / QClaw /
 ## 心智模型（Agent 执行前务必先理解）
 
 1. **单进程三门面**：用户安装并打开「企微AI销冠（`YokoWeCom.exe`）」后，它在用户交互桌面（Windows Session 1）常驻端口 **9933**，同时提供：
-   - **桌面控制窗口**：查看 YoBot 连接/授权、自动回复开关、会话/通讯录/挂起管理，以及右上角 **⚙ 设置 → 本地 MCP 接入**（一键复制配置 / 重置令牌）
+   - **极简无边框桌面窗口**：顶部胶囊实时展示运行态，中间扁平列表查看会话/通讯录/挂起，底部一键启停与切换智能体/群 `@` 策略，右上角 **⚙ 设置 → 本地 MCP 接入** 可一键复制配置或重置令牌
    - **`http://127.0.0.1:9933/mcp`**：标准 Streamable-HTTP **MCP 端点**（主通道，Bearer Token 鉴权，暴露 **20 个**工具）
    - **`http://127.0.0.1:9933/api/health`** 与 **`/api/mcp/token`**：REST 辅助端点（仅用于本 Skill 的安装探测、就绪轮询与自动拉取本地配对令牌）
 2. **v1.0 与 YoBot 协同**：鉴权（签名 `features.wecom` 企微授权）与自动回复 AI 客服智能体直接复用本机正在运行的 [YoBot](https://yobot.yokoagi.com)，无需再申请单独的激活码。
 3. **Agent 绝不要自己 `spawn` 安装器或 `YokoWeCom.exe`**：沙箱/后台子进程会继承会话隔离或权限隔离，看不见用户的企业微信桌面窗口（Windows Session 1 / UIPI 边界）。安装器与桌面程序**必须由用户本人双击启动**，Agent 始终只做 `127.0.0.1:9933` 的网络客户端。
 4. **端口与个微隔离**：企微固定端口 **9933**，个微 `wechat-rpa-bot-skill` 固定端口 **9922**，可同机同宿主并存互不冲突。
-5. **保持窗口开启**：当前版本本地 MCP 随「企微AI销冠」窗口运行——**可最小化到任务栏，请勿点右上角 `×` 关闭窗口**（关闭会停止本地 MCP；重新双击桌面图标「企微AI销冠」2 秒恢复）。
+5. **保持窗口开启**：当前版本本地 MCP 随「企微AI销冠」窗口运行——**可点击右上角 `—` 最小化到任务栏，请勿确认退出窗口**（点击 `×` 会弹出「是否确认退出服务？」二次确认防误触；确认退出会停止本地 MCP，重新双击桌面图标「企微AI销冠」2 秒恢复）。
 
 ---
 
@@ -92,7 +92,7 @@ Turns any MCP-capable host (Codex / Claude Code / WorkBuddy / OpenClaw / QClaw /
   "ok": true,
   "status": "ok",
   "service": "wecom-rpa-mcp",
-  "version": "0.2.0-beta.7",
+  "version": "0.2.0-beta.10",
   "toolset_version": "1.0",
   "mcp_enabled": true,
   "endpoint": "http://127.0.0.1:9933/mcp",
@@ -206,15 +206,16 @@ Turns any MCP-capable host (Codex / Claude Code / WorkBuddy / OpenClaw / QClaw /
    - `wecom_window.online == true`（若为 `false`，请用户打开并登录企业微信桌面端）。
 2. 调用 `wecom_list_agent_profiles` 查看当前可选的 YoBot 客服智能体列表。
 
-### 4.2 控制 7×24 自动回复与转人工挂起（核心能力）
-- **开启自动回复**：调用 `wecom_start_auto_reply`（可直接传 `profile_id` 一步完成绑定并启动；启动后以当前画面建立基线，只回复新消息）。
+### 4.2 控制 7×24 自动回复、群聊 `@` 策略与转人工挂起（核心能力）
+- **开启自动回复**：调用 `wecom_start_auto_reply`（可直接传 `profile_id` 一步完成绑定并启动；启动时会对列表所有已读会话与历史/跨天消息建立基线，**绝不回溯补回启动前或昨天的旧消息**）。
 - **关闭自动回复**：调用 `wecom_stop_auto_reply`（等待当前单步桌面动作安全收尾后停止）。
-- **修改配置**：调用 `wecom_update_settings` 调整绑定智能体、转人工话术（最多 3 条）或 V2 视觉配额（0–1000/小时），传 `restart_auto_reply: true` 可改完自动重启监听。
+- **群聊被 `@` 才回复（默认开启）与配置修改**：调用 `wecom_update_settings` 调整绑定智能体、**`group_reply_mode`**（`"mention_only"` 默认仅被 `@` 时回复且自动忽略 `@所有人` / `"all"` 回复群内全部新消息 / `"off"` 仅回复单聊）、转人工话术（最多 3 条）或 V2 视觉配额（0–1000/小时），传 `restart_auto_reply: true` 可改完自动重启监听。
+  - **跨企业自适应账号识别**：群聊出现 `@` 时按需自动识别当前登录企微用户名并缓存（可在 `wecom_get_status` 的 `self_names` 中查看），切换企业时自动失效刷新，同时自动剥离正文中的 `@己方` 并正确归属发言群成员昵称，避免 AI 把己方账号误认成客户。
 - **临时转人工挂起**：调用 `wecom_suspend_session(target=..., source=...)` 暂停 AI 回复该会话；人工处理完调用 `wecom_resume_session(target=...)` 恢复 AI 接待。
 - **单会话永久免打扰**：先查 `contact_id`，调用 `wecom_update_contact(contact_id=..., auto_reply_mode="muted")`。
 
 ### 4.3 扫描未读、读取上下文与带护栏主动发送
-1. 调用 `wecom_list_live_sessions(unread_only=true)` 零点击扫描当前未读客户与群聊。
+1. 调用 `wecom_list_live_sessions(unread_only=true)` 零点击扫描当前未读客户与群聊（返回字段含 `mentioned_me` 标识是否有人 `@我`）。
 2. 调用 `wecom_read_chat_messages(target=..., source=...)` 读取消息并记下 `tail_fingerprint` 与 `has_user_draft`。
 3. **发前向用户确认**目标客户（注意明确区分外部 `@微信` 客户 `source="wechat"` 与内部企微同事 `source="wecom"`）及发送内容。
 4. 调用 `wecom_send_message` 或 `wecom_send_file`：
