@@ -1,13 +1,13 @@
 # YoBot 企微AI销冠 MCP Skill（`wecom-rpa-bot-skill`）
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-v0.2.0--beta.10-blue)](https://github.com/LeoMusk/wecom-rpa-bot-skill/releases/latest)
+[![Version](https://img.shields.io/badge/version-v0.2.0--beta.14-blue)](https://github.com/LeoMusk/wecom-rpa-bot-skill/releases/latest)
 [![Protocol](https://img.shields.io/badge/MCP-Streamable%20HTTP-green)](https://modelcontextprotocol.io)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-lightgrey)](#安装前提)
 
 **企微AI销冠 MCP Skill（`wecom-rpa-bot-skill`）是 [YokoAI](https://www.yokoagi.com) 旗下私域 AI 助理 [YoBot](https://yobot.yokoagi.com) 官方开源的纯本地企业微信桌面端 RPA / MCP 技能。** 它将你 Windows 电脑上的企业微信桌面端封装为纯本地服务（`http://127.0.0.1:9933/mcp`，**桌面本地运行，非云端 SaaS**），通过标准 **MCP（Model Context Protocol）**，让 **Codex、Claude Code、WorkBuddy、OpenClaw、QClaw、Cursor** 等 AI Agent **无需企微管理员自建应用、无需 Hook、不读数据库、不改内存、不碰私有协议**，即可安全操控外部 `@微信` 客户单聊、外部客户群与内部企微会话，并完整掌控 **7×24 AI 自动回复开关、转人工挂起、主动发送文本/图片/文档与本地客户 CRM**。
 
-> 官方资源：[YoBot 官网](https://yobot.yokoagi.com) · [下载最新版安装器 `YokoWeCom-setup.exe`](https://github.com/LeoMusk/wecom-rpa-bot-skill/releases/latest/download/YokoWeCom-setup.exe) · [Agent 自助安装规范 `SKILL.md`](SKILL.md) · [20 个 MCP 工具接口文档](references/mcp-tools.md) · [个人微信版 `wechat-rpa-bot-skill`](https://github.com/LeoMusk/wechat-rpa-bot-skill)
+> 官方资源：[YoBot 官网](https://yobot.yokoagi.com) · [下载最新版安装器 `YokoWeCom-setup.exe`](https://github.com/LeoMusk/wecom-rpa-bot-skill/releases/latest/download/YokoWeCom-setup.exe) · [Agent 自助安装规范 `SKILL.md`](SKILL.md) · [21 个 MCP 工具接口文档](references/mcp-tools.md) · [个人微信版 `wechat-rpa-bot-skill`](https://github.com/LeoMusk/wechat-rpa-bot-skill)
 
 > 关键词：YoBot、YokoAI、企业微信 RPA、wecom-rpa-bot-skill、企微 MCP、企微外部微信客户自动化、Codex 企微 MCP、Claude Code 企微、OpenClaw 企微、WorkBuddy 企微、本地非 Hook 企业微信自动化、企微AI销冠。
 
@@ -48,7 +48,7 @@
 
 | 方案 | 技术路线 | 支持外部 `@微信` 客户与外部群 | 需要企微管理员 / 自建应用 | 接入 AI Agent | 说明（取舍） |
 |---|---|---|---|---|---|
-| **企微AI销冠（`wecom-rpa-bot-skill`）** | 纯视觉内存截屏 + 原生键鼠 RPA | ✅ 完整支持外部 `@微信` 单聊与外部客户群 | ❌ 无需管理员授权 / 无需 Secret | ✅ 原生 Streamable-HTTP MCP（20 工具） | 不 Hook、不读库、无需公网回调；内置 7×24 自动回复 + 人工挂起；需 Windows 浅色企微在线 |
+| **企微AI销冠（`wecom-rpa-bot-skill`）** | 纯视觉内存截屏 + 原生键鼠 RPA | ✅ 完整支持外部 `@微信` 单聊与外部客户群 | ❌ 无需管理员授权 / 无需 Secret | ✅ 原生 Streamable-HTTP MCP（21 工具） | 不 Hook、不读库、无需公网回调；内置 7×24 自动回复 + 跨屏搜索主动发消息 + 人工挂起；需 Windows 浅色企微在线 |
 | 企微官方 API / `wecom-cli` | 企业微信开放 API | ⚠️ 受限（客户联系需企业管理员授权与严格权限审批） | ✅ 需企业管理员配置应用/权限 | ✅ CLI / API | 适合企业内部办公协同（文档/日程/内部群/审批）；不适合个人销售或无管理员权限的外部私域接待 |
 | 逆向 Hook / 协议号方案 | 注入 DLL / 逆向私有协议 | ✅ | ❌ | 需自行封装 | 强依赖特定版本，封号与合规风险极高 |
 
@@ -56,17 +56,17 @@
 
 ---
 
-## 🌟 核心能力（20 个标准 MCP 工具）
+## 🌟 核心能力（21 个标准 MCP 工具）
 
 | 能力域 | 工具数 | 包含工具与核心作用 |
 |---|---:|---|
 | **1. 状态诊断与 YoBot 配置** | 4 | `wecom_get_status`、`wecom_refresh_connection`、`wecom_list_agent_profiles`、`wecom_update_settings` — 查 YoBot/授权/企微窗口状态、刷新授权、切换客服智能体/群聊 `@` 回复策略/转人工话术/V2 视觉上限 |
 | **2. 自动回复总控与挂起管理** | 5 | `wecom_start_auto_reply`、`wecom_stop_auto_reply`、`wecom_list_suspended_sessions`、`wecom_suspend_session`、`wecom_resume_session` — **一键开关 7×24 自动回复**、查看挂起与待核对会话、手动转人工与恢复接待 |
-| **3. 实时扫描、读消息与主动发送** | 4 | `wecom_list_live_sessions`、`wecom_read_chat_messages`、`wecom_send_message`、`wecom_send_file` — 零点击扫未读会话、读取聊天内容与指纹、带强护栏主动发文字/图片/视频/文档 |
+| **3. 实时扫描、读消息与搜索主动发送** | 5 | `wecom_list_live_sessions`、`wecom_read_chat_messages`、`wecom_send_message`、**`wecom_send_target_message`**、`wecom_send_file` — 零点击扫未读会话、读取聊天内容与指纹、**通过 `chat_with` 自动搜索定位会话（强制区分个微外部好友/企微联系人/群聊 + 二次切换核验）并带强护栏主动发文字/图片/视频/文档** |
 | **4. 客户与群聊通讯录 CRM** | 5 | `wecom_list_contacts`、`wecom_list_contact_tags`、`wecom_get_contact_detail`、`wecom_update_contact`、`wecom_refresh_contact_profile` — 纯本地 SQLite 检索客户、打自定义标签备注、**单会话永久静音**、标记刷新资料卡 |
 | **5. 本地聊天记录复盘** | 2 | `wecom_list_history_sessions`、`wecom_get_session_messages` — 读取运行期间留存的本地聊天记录，供 Agent 每日总结与提取跟进待办 |
 
-完整 20 个工具的参数、调用示例与错误码说明见 👉 [MCP 工具接口参考](references/mcp-tools.md)。
+完整 21 个工具的参数、调用示例与错误码说明见 👉 [MCP 工具接口参考](references/mcp-tools.md)。
 
 ---
 
@@ -130,7 +130,7 @@ Agent 会严格按照 [`SKILL.md`](SKILL.md) 一步步带你完成：检测本�
      }
      ```
 
-4. **重载宿主 / 新开会话**，看到 20 个 `wecom_*` 工具后即可直接使用。
+4. **重载宿主 / 新开会话**，看到 21 个 `wecom_*` 工具后即可直接使用。
 
 ---
 
@@ -145,8 +145,9 @@ Agent 会严格按照 [`SKILL.md`](SKILL.md) 一步步带你完成：检测本�
   - *「把微信好友 Alex 先挂起交给我人工沟通，其他客户继续 AI 自动回复」*
   - *「Alex 我已经聊完了，恢复他的 AI 接待」*
   - *「把『内部测试群』设为永久静音，不要自动回复」*
-- **未读巡检、读消息与主动发送**
+- **未读巡检、读消息与搜索主动发送**
   - *「看看企微现在有哪些红点未读的外部微信客户，汇总他们的问题」*
+  - *「给外部微信好友『Leo-已购买-0930』主动发一条消息：『您好，最新版方案已发您请查收』（不在当前屏会自动搜索切换并二次核验类型）」*
   - *「把 `C:\Quotes\2026方案报价.pdf` 发给微信好友 Alex，附言『报价单发您啦，有问题随时找我』」*
 - **客户沉淀与每日复盘**
   - *「查看今天本地记录里沟通活跃的外部客户，按意向度打上本地标签并生成今日跟进清单」*

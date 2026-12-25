@@ -1,11 +1,11 @@
-# 企微AI销冠 MCP 工具接口参考（`v1.0` · 共 20 个工具）
+# 企微AI销冠 MCP 工具接口参考（`v1.0` · 共 21 个工具）
 
 [返回项目 README](../README.md) · [Agent 安装引导 SKILL.md](../SKILL.md) · [YoBot 官网](https://yobot.yokoagi.com)
 
 | 项目 | 说明 |
 |---|---|
 | 适用范围 | 外部 AI Agent（Codex / Claude Code / WorkBuddy / OpenClaw / QClaw / Cursor 等）通过 MCP 调用「企微AI销冠（YokoWeCom）」本地能力 |
-| 工具总数 | 默认 **20 个**，实际以连接后 `tools/list` 返回的清单与 `inputSchema` 为准 |
+| 工具总数 | 默认 **21 个**，实际以连接后 `tools/list` 返回的清单与 `inputSchema` 为准 |
 | 传输方式 | MCP Streamable HTTP（`POST /mcp`，JSON-RPC 2.0，支持协议版本 `2025-03-26` 与 `2024-11-05`） |
 | 默认端点 | `http://127.0.0.1:9933/mcp`（与个微 `9922` 端口隔离） |
 | 鉴权方式 | `Authorization: Bearer <本地配对令牌>`（同时兼容 `X-Yoko-Token: <令牌>`） |
@@ -15,6 +15,7 @@
 
 | 文档版本 | 日期 | 对应客户端版本 | 更新内容 |
 |---|---|---|---|
+| 1.3 | 2026-12-25 | `YokoWeCom 0.2.0-beta.14` | 新增 `wecom_send_target_message` 跨屏搜索主动发消息工具（共 21 个工具，内置 `chat_with` 可见列表匹配 → 拟人 `Ctrl+F` 搜索弹窗解析 → 必填 `target_type` 个微/企微/群聊强隔离 → 二次切换标题+类型核验）；全面升级会话列表视觉定位容错（搜索框顶锚定、九宫格/白底头像恢复、分带 RGB 差分与 10 秒红点巡检）；优化手扶鼠标微抖容忍、MCP 入口静置缓冲与短会话全高度回执确认 |
 | 1.2 | 2026-12-24 | `YokoWeCom 0.2.0-beta.10` | 优化群聊被 `@` 回复（兼容中文 OCR 无空格 `@` 匹配、选中群 `[有人@我]` 透传、企微原生 `@我` 高亮胶囊识别、群成员发言归属与 `@己方` 剥离）、启动全列表基线与跨天历史消息防补回；全面升级极简无边框扁平界面与防误触退出二次确认弹窗 |
 | 1.1 | 2026-12-24 | `YokoWeCom 0.2.0-beta.8` | 新增群聊被 `@` 才回复配置（`group_reply_mode`，默认 `mention_only` 且自动忽略 `@所有人`）、跨企业自适应用户名识别（`self_names`）与实时会话 `mentioned_me` 标记 |
 | 1.0 | 2026-12-23 | `YokoWeCom 0.2.0-beta.7` | 首发完整 20 个企微 MCP 工具：含自动回复启停、YoBot 智能体配置、人工挂起/恢复、实时会话扫描、聊天读/发、本地通讯录 CRM 与本地聊天记录复盘 |
@@ -24,7 +25,7 @@
 ## 通用调用约定
 
 - **返回结构**：每次 `tools/call` 同时在 `result.content[0].text`（JSON 字符串）与 `result.structuredContent`（JSON 对象）中返回结果；顶层均含 `ok: boolean`，失败时含 `code` 与中文 `message`（此时 MCP 响应 `isError: true`）。
-- **授权门控**：除 `wecom_get_status`、`wecom_refresh_connection` 外，其余 18 个工具均要求 `gate == "home"`（YoBot 已连接且 `features.wecom` 企微授权有效）。未满足时返回 `{ ok: false, gate, code, expires_at, message }`。
+- **授权门控**：除 `wecom_get_status`、`wecom_refresh_connection` 外，其余 19 个工具均要求 `gate == "home"`（YoBot 已连接且 `features.wecom` 企微授权有效）。未满足时返回 `{ ok: false, gate, code, expires_at, message }`。
 - **单次 `tools/call` JSON-RPC 示例**：
   ```json
   {
@@ -40,7 +41,7 @@
 
 ---
 
-## 工具总览（20 个）
+## 工具总览（21 个）
 
 | 序号 | 分类 | 工具名 | 是否写入/操作桌面 | 一句话用途 |
 |---:|---|---|:-:|---|
@@ -56,14 +57,15 @@
 | 10 | 实时会话 | `wecom_list_live_sessions` | 内存截屏 | 零点击扫描当前可见会话列表与红点未读 |
 | 11 | 实时会话 | `wecom_read_chat_messages` | 桌面读取 | 读取当前或指定会话可见聊天记录与 `tail_fingerprint` |
 | 12 | 实时会话 | `wecom_send_message` | 桌面发送 | 带目标/草稿/指纹/幂等/回执护栏发送纯文本消息 |
-| 13 | 实时会话 | `wecom_send_file` | 桌面发送 | 发送本机图片/视频/文档（可选附言） |
-| 14 | 通讯录 | `wecom_list_contacts` | 本地只读 | 按类型/标签/关键词查询本地通讯录 |
-| 15 | 通讯录 | `wecom_list_contact_tags` | 本地只读 | 查询企微标签与本地标签统计 |
-| 16 | 通讯录 | `wecom_get_contact_detail` | 本地只读 | 查看客户/群聊完整档案与最近交互记录 |
-| 17 | 通讯录 | `wecom_update_contact` | 本地写入 | 更新本地自定义标签、备注与单会话静音策略 |
-| 18 | 通讯录 | `wecom_refresh_contact_profile` | 本地标记 | 标记单聊客户下次访问时补采企微个人资料卡 |
-| 19 | 本地记录 | `wecom_list_history_sessions` | 本地只读 | 查询运行期间已留存聊天记录的活跃会话列表 |
-| 20 | 本地记录 | `wecom_get_session_messages` | 本地只读 | 读取运行期间采集保存的本地聊天记录用于复盘 |
+| 13 | 实时会话 | `wecom_send_target_message` | 搜索切换+发送 | 强制 `target_type` + `chat_with` 自动搜索切会话、二次核验并主动发消息 |
+| 14 | 实时会话 | `wecom_send_file` | 桌面发送 | 发送本机图片/视频/文档（可选附言） |
+| 15 | 通讯录 | `wecom_list_contacts` | 本地只读 | 按类型/标签/关键词查询本地通讯录 |
+| 16 | 通讯录 | `wecom_list_contact_tags` | 本地只读 | 查询企微标签与本地标签统计 |
+| 17 | 通讯录 | `wecom_get_contact_detail` | 本地只读 | 查看客户/群聊完整档案与最近交互记录 |
+| 18 | 通讯录 | `wecom_update_contact` | 本地写入 | 更新本地自定义标签、备注与单会话静音策略 |
+| 19 | 通讯录 | `wecom_refresh_contact_profile` | 本地标记 | 标记单聊客户下次访问时补采企微个人资料卡 |
+| 20 | 本地记录 | `wecom_list_history_sessions` | 本地只读 | 查询运行期间已留存聊天记录的活跃会话列表 |
+| 21 | 本地记录 | `wecom_get_session_messages` | 本地只读 | 读取运行期间采集保存的本地聊天记录用于复盘 |
 
 ---
 
@@ -150,7 +152,7 @@
 
 ---
 
-## 三、实时会话扫描、窗口读消息与主动发送（4 个）
+## 三、实时会话扫描、窗口读消息与主动发送（5 个）
 
 ### 10. `wecom_list_live_sessions`
 通过纯内存截屏扫描企微桌面端当前可见的会话列表（不抢焦点、不动鼠标，自动过滤官方推送号）。
@@ -208,6 +210,17 @@
   - 成功：`{ ok: true, status: "sent", delivery_state: "sent", receipt_verified: true, work_id, conversation_id, verified_title }`
   - 幂等命中：`{ ok: true/false, duplicate_prevented: true, status, idempotency_key, previous_result }`
   - 回执未确认：`{ ok: false, status: "audit_pending", delivery_state: "unknown", receipt_verified: false, retryable: false }`（**严禁重发，先核对窗口**）
+
+### 12b. `wecom_send_target_message`（推荐：跨屏自动搜索定位 + 类型强核验主动发消息）
+通过底层 `chat_with` 状态机（先在当前可见会话列表匹配，未见则模拟人工 `Ctrl+F` 搜索并解析弹窗结果），切换到指定类型的目标会话并经二次标题与类型强核验通过后主动发送纯文本消息。
+- **参数**：
+  - `target` *(string, **必填**)*：目标会话准确名称、备注名或 `conversation_id`（不支持 `"current"`）
+  - `target_type` *(enum: `"wechat"` | `"wecom"` | `"group"`, **必填**)*：目标会话类型——`"wechat"`=个微外部好友（`@微信`），`"wecom"`=企微联系人（同事或外部企微），`"group"`=群聊。可见列表、搜索弹窗与切换后二次校验均强制校验此类型
+  - `message` *(string, **必填**)*：要发送的纯文本内容（非空）
+  - `idempotency_key` *(string, 可选)*：自定义幂等键，同 key 重试不会重复发送
+- **典型返回**：
+  - 成功：`{ ok: true, status: "sent", delivery_state: "sent", receipt_verified: true, work_id, conversation_id, verified_title, target_type, switched_via: "current" | "visible_list" | "search" }`
+  - 未找到 / 类型不符 / 候选歧义：`{ ok: false, code: "not_found" | "blocked_type_mismatch" | "blocked_ambiguous_target" | "blocked_target_mismatch", target, target_type, candidates? }`
 
 ### 13. `wecom_send_file`
 向企微指定客户或群聊发送本机图片、视频或文档（PDF/Word/Excel/TXT 等），可选附带说明文字。

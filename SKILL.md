@@ -1,6 +1,6 @@
 ---
 name: wecom-rpa-bot
-description: Connect an AI Agent (Codex, Claude Code, WorkBuddy, OpenClaw, QClaw, Cursor, etc.) to local Windows Enterprise WeCom (企业微信) desktop RPA via YokoWeCom (企微AI销冠) + YoBot over localhost Streamable-HTTP MCP (20 tools at http://127.0.0.1:9933/mcp; zero Hook, zero DB read, supports external @微信 customers and groups, full 7x24 auto-reply control, guarded messaging, CRM contacts, and local chat history). Use for self-service MCP installation, pairing, controlling auto-reply, reading/sending WeCom chats, or managing WeCom customer records.
+description: Connect an AI Agent (Codex, Claude Code, WorkBuddy, OpenClaw, QClaw, Cursor, etc.) to local Windows Enterprise WeCom (企业微信) desktop RPA via YokoWeCom (企微AI销冠) + YoBot over localhost Streamable-HTTP MCP (21 tools at http://127.0.0.1:9933/mcp; zero Hook, zero DB read, supports external @微信 customers and groups, full 7x24 auto-reply control, search-based chat_with proactive messaging, CRM contacts, and local chat history). Use for self-service MCP installation, pairing, controlling auto-reply, reading/sending WeCom chats, or managing WeCom customer records.
 ---
 
 # 企微AI销冠 MCP Skill (`wecom-rpa-bot-skill` · v1.0)
@@ -11,7 +11,7 @@ Turns any MCP-capable host (Codex / Claude Code / WorkBuddy / OpenClaw / QClaw /
 > **什么时候用本 Skill，而不是企微官方 API / `wecom-cli`？**
 > - 需要操作 **外部 `@微信` 客户单聊 / 外部客户群**，或没有企微管理员自建应用权限时 → **用本 Skill**。
 > - 需要通过自然语言开关 **7×24 AI 自动回复**、切换 YoBot 客服智能体、管理转人工挂起与本地客户通讯录时 → **用本 Skill**。
-> - 完整 20 个工具清单、参数、调用示例与错误码见 [MCP 工具接口文档](references/mcp-tools.md)。
+> - 完整 21 个工具清单、参数、调用示例与错误码见 [MCP 工具接口文档](references/mcp-tools.md)。
 
 ---
 
@@ -19,7 +19,7 @@ Turns any MCP-capable host (Codex / Claude Code / WorkBuddy / OpenClaw / QClaw /
 
 1. **单进程三门面**：用户安装并打开「企微AI销冠（`YokoWeCom.exe`）」后，它在用户交互桌面（Windows Session 1）常驻端口 **9933**，同时提供：
    - **极简无边框桌面窗口**：顶部胶囊实时展示运行态，中间扁平列表查看会话/通讯录/挂起，底部一键启停与切换智能体/群 `@` 策略，右上角 **⚙ 设置 → 本地 MCP 接入** 可一键复制配置或重置令牌
-   - **`http://127.0.0.1:9933/mcp`**：标准 Streamable-HTTP **MCP 端点**（主通道，Bearer Token 鉴权，暴露 **20 个**工具）
+   - **`http://127.0.0.1:9933/mcp`**：标准 Streamable-HTTP **MCP 端点**（主通道，Bearer Token 鉴权，暴露 **21 个**工具）
    - **`http://127.0.0.1:9933/api/health`** 与 **`/api/mcp/token`**：REST 辅助端点（仅用于本 Skill 的安装探测、就绪轮询与自动拉取本地配对令牌）
 2. **v1.0 与 YoBot 协同**：鉴权（签名 `features.wecom` 企微授权）与自动回复 AI 客服智能体直接复用本机正在运行的 [YoBot](https://yobot.yokoagi.com)，无需再申请单独的激活码。
 3. **Agent 绝不要自己 `spawn` 安装器或 `YokoWeCom.exe`**：沙箱/后台子进程会继承会话隔离或权限隔离，看不见用户的企业微信桌面窗口（Windows Session 1 / UIPI 边界）。安装器与桌面程序**必须由用户本人双击启动**，Agent 始终只做 `127.0.0.1:9933` 的网络客户端。
@@ -36,7 +36,7 @@ Turns any MCP-capable host (Codex / Claude Code / WorkBuddy / OpenClaw / QClaw /
   ├─ 本地 9933 已响应但宿主未配 MCP ─────────────────────▶ 直接跳到 §3 取令牌并写配置
   └─ 本地 9933 无响应 ──▶ §1 核对前提 + 代下载安装器 ──▶ 用户双击安装并打开「企微AI销冠」
                           ──▶ §2 轮询 /api/health 至就绪 ──▶ §3 取令牌写配置 + 重载宿主
-                          ──▶ §4 wecom_get_status 验活 ──▶ 使用 20 个企微 MCP 工具
+                          ──▶ §4 wecom_get_status 验活 ──▶ 使用 21 个企微 MCP 工具
 ```
 
 ---
@@ -92,7 +92,7 @@ Turns any MCP-capable host (Codex / Claude Code / WorkBuddy / OpenClaw / QClaw /
   "ok": true,
   "status": "ok",
   "service": "wecom-rpa-mcp",
-  "version": "0.2.0-beta.10",
+  "version": "0.2.0-beta.14",
   "toolset_version": "1.0",
   "mcp_enabled": true,
   "endpoint": "http://127.0.0.1:9933/mcp",
@@ -106,7 +106,7 @@ Turns any MCP-capable host (Codex / Claude Code / WorkBuddy / OpenClaw / QClaw /
 ### 根据 `gate` 字段判断当前状态
 | `gate` 值 | 含义 | Agent 引导动作 |
 |---|---|---|
-| `"home"` | YoBot 已连接且企微授权有效 | 全部 20 个工具立即可用，继续 §3 |
+| `"home"` | YoBot 已连接且企微授权有效 | 全部 21 个工具立即可用，继续 §3 |
 | `"checking"` | 刚启动正在探测 YoBot 与授权 | 等 2–3 秒再查一次 |
 | `"agent"` | 本机未检测到运行中的 YoBot | 提示用户先启动并登录 [YoBot](https://yobot.yokoagi.com)；**仍可先完成 §3 MCP 配置** |
 | `"unauthorized"` | 账号未开通企微权限（`features.wecom`） | 提示用户在 YoBot 刷新授权或扫码联系客服开通；**仍可先完成 §3 MCP 配置** |
@@ -140,7 +140,7 @@ Turns any MCP-capable host (Codex / Claude Code / WorkBuddy / OpenClaw / QClaw /
     "transport": "streamable-http",
     "auth_header": "Authorization: Bearer yoko_wecom_mcp_xxxxxxxxxxxxxxxx",
     "toolset_version": "1.0",
-    "tool_count": 20
+    "tool_count": 21
   }
   ```
 
@@ -192,13 +192,13 @@ Turns any MCP-capable host (Codex / Claude Code / WorkBuddy / OpenClaw / QClaw /
   > 提示：服务端同时兼容 `Authorization: Bearer <token>` 与 `X-Yoko-Token: <token>` 请求头；若宿主只支持其中一种，按宿主规范填写即可。
 
 ### 3.3 重载宿主并确认工具注册
-保存配置后提示用户 **重启/重载宿主（或新开一个会话）**，确认 `tools/list` 中已注册全部 **20 个** `wecom_*` 工具。
+保存配置后提示用户 **重启/重载宿主（或新开一个会话）**，确认 `tools/list` 中已注册全部 **21 个** `wecom_*` 工具。
 
 ---
 
 ## 4. 验活与高频业务工作流
 
-完整 20 个工具参数与返回字段请按需阅读 [MCP 工具接口文档](references/mcp-tools.md)。
+完整 21 个工具参数与返回字段请按需阅读 [MCP 工具接口文档](references/mcp-tools.md)。
 
 ### 4.1 首次验活
 1. 调用 `wecom_get_status`，确认：
@@ -218,8 +218,9 @@ Turns any MCP-capable host (Codex / Claude Code / WorkBuddy / OpenClaw / QClaw /
 1. 调用 `wecom_list_live_sessions(unread_only=true)` 零点击扫描当前未读客户与群聊（返回字段含 `mentioned_me` 标识是否有人 `@我`）。
 2. 调用 `wecom_read_chat_messages(target=..., source=...)` 读取消息并记下 `tail_fingerprint` 与 `has_user_draft`。
 3. **发前向用户确认**目标客户（注意明确区分外部 `@微信` 客户 `source="wechat"` 与内部企微同事 `source="wecom"`）及发送内容。
-4. 调用 `wecom_send_message` 或 `wecom_send_file`：
-   - 同名联系人**务必传 `source`**（`"wechat"` / `"wecom"` / `"group"`）；
+4. 调用 `wecom_send_target_message`（推荐：按名称 + 必填 `target_type` 自动搜索切换并核验后主动发送）、`wecom_send_message` 或 `wecom_send_file`：
+   - 跨屏主动触达指定客户或群聊优先用 `wecom_send_target_message(target=..., target_type="wechat"|"wecom"|"group", message=...)`（先匹配可见列表，未见则自动按 `Ctrl+F` 模拟人工搜索并经二次标题+类型强核验后发送）；
+   - 同名联系人使用 `wecom_send_message` / `wecom_send_file` 时**务必传 `source`**（`"wechat"` / `"wecom"` / `"group"`）；
    - 回复特定上下文时传 `expected_tail_fingerprint` 防发前新消息插队；
    - 尽量传唯一 `idempotency_key` 防止网络/工具重试导致重复发送。
 
@@ -232,7 +233,7 @@ Turns any MCP-capable host (Codex / Claude Code / WorkBuddy / OpenClaw / QClaw /
 ## 5. 强制安全红线（Agent 必须遵守）
 
 1. **发送前确认**：主动向客户或群聊发送文本/文件前，除非用户明确指令立即发送且目标与内容无歧义，否则先向用户展示目标（含微信/企微/群类型）与内容摘要并取得确认。
-2. **`audit_pending` 严禁盲目重发**：若 `wecom_send_message` / `wecom_send_file` 返回 `status: "audit_pending"`（`delivery_state: "unknown"`），代表已提交发送但视觉回执暂未确认；**绝对禁止换一个 `idempotency_key` 重发**，必须先调用 `wecom_read_chat_messages` 核对窗口或请用户肉眼确认。
+2. **`audit_pending` 严禁盲目重发**：若 `wecom_send_target_message` / `wecom_send_message` / `wecom_send_file` 返回 `status: "audit_pending"`（`delivery_state: "unknown"`），代表已提交发送但视觉回执暂未确认；**绝对禁止换一个 `idempotency_key` 重发**，必须先调用 `wecom_read_chat_messages` 核对窗口或请用户肉眼确认。
 3. **人工优先**：返回 `blocked_user_draft`（输入框有未发送人工草稿）或 `human_input_preempted`（用户正在操作键鼠）时立即中止并如实告知用户，绝不清空或覆盖用户草稿。
 4. **同名严格消歧**：返回 `blocked_ambiguous_target` 时，将 `candidates` 列表展示给用户，请用户确认 `source` 或 `conversation_id`。
 5. **本机真实路径**：`wecom_send_file` 的 `file_path` 必须是企业微信所在 Windows 电脑上真实存在的绝对路径（图片 ≤ 20MB，视频/文档 ≤ 100MB），不能传云端/容器虚拟路径。
