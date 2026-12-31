@@ -48,7 +48,7 @@ Turns any MCP-capable host (Codex / Claude Code / WorkBuddy / OpenClaw / QClaw /
 
 ### 1.1 前置环境确认
 1. **操作系统**：Windows 10 / 11（64 位，需 Microsoft Edge WebView2 运行时；Win11 已内置，缺失时安装器会自动提示并打开微软官方下载页）。
-2. **企业微信桌面端**：已登录目标企微账号，且外观设为 **浅色（亮色）模式**（深色模式会降低本地视觉识别稳定度）。
+2. **企业微信桌面端**：支持 **4.1.x 与最新 5.0+** 客户端，已登录目标企微账号，且外观设为 **浅色（亮色）模式**（深色模式会降低本地视觉识别稳定度）。
 3. **YoBot 客户端**：已从 [YoBot 官网](https://yobot.yokoagi.com) 安装并登录，确认已开通 **企微权限（`features.wecom`）**，且已在 YoBot 中配置好至少一个客服 AI 智能体。
 
 ### 1.2 下载并运行官方安装器 `YokoWeCom-setup.exe`
@@ -92,7 +92,7 @@ Turns any MCP-capable host (Codex / Claude Code / WorkBuddy / OpenClaw / QClaw /
   "ok": true,
   "status": "ok",
   "service": "wecom-rpa-mcp",
-  "version": "0.2.0-beta.15",
+  "version": "0.2.0-beta.20",
   "toolset_version": "1.0",
   "mcp_enabled": true,
   "endpoint": "http://127.0.0.1:9933/mcp",

@@ -1,7 +1,7 @@
 # YoBot 企微AI销冠 MCP Skill（`wecom-rpa-bot-skill`）
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-v0.2.0--beta.15-blue)](https://github.com/LeoMusk/wecom-rpa-bot-skill/releases/latest)
+[![Version](https://img.shields.io/badge/version-v0.2.0--beta.20-blue)](https://github.com/LeoMusk/wecom-rpa-bot-skill/releases/latest)
 [![Protocol](https://img.shields.io/badge/MCP-Streamable%20HTTP-green)](https://modelcontextprotocol.io)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-lightgrey)](#安装前提)
 
@@ -75,7 +75,7 @@
 ## 📦 安装前提（v1.0）
 
 1. **操作系统**：Windows 10 / 11（64 位，内置 Edge WebView2 运行时）。
-2. **企业微信桌面端**：已登录，且外观为 **浅色（亮色）主题**。
+2. **企业微信桌面端**：支持 **4.1.x 与最新 5.0+** 客户端（兼容企微 5.0 内置智能助理环境），已登录，且外观为 **浅色（亮色）主题**。
 3. **YoBot 客户端**：已从 [YoBot 官网](https://yobot.yokoagi.com) 安装并登录，账号已开通 **企微权限（`features.wecom`）**，并在 YoBot 中配置好至少一个客服 AI 智能体。
 4. **企微AI销冠客户端**：下载并运行官方安装器 👉 [`YokoWeCom-setup.exe`](https://github.com/LeoMusk/wecom-rpa-bot-skill/releases/latest/download/YokoWeCom-setup.exe)（单用户安装到 `%LOCALAPPDATA%\Programs\YokoWeCom\`，**无需 UAC 管理员确认**）。
 
